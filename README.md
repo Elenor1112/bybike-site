@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# byBike — website concept
 
-## Getting Started
-
-First, run the development server:
+A bilingual (English / Arabic, full RTL) animated website and booking flow for **byBike**,
+the Cairo event caterer that serves from carts on bike wheels. Built as a pitch mockup.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000 → redirects to /en or /ar
+npm run build && npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## What's inside
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Route | What it is |
+| --- | --- |
+| `/en`, `/ar` | One-page story: intro, hero reel, origin story, how it works, the three carts (byBike / Biki's / The Unicorn & Co.), Biki's menu, stations, add-ons, Layali byBike (Ramadan), clients, service map, gallery, FAQ |
+| `/[lang]/menu` | Full Biki's menu with EGP prices (printable) + every catering station |
+| `/[lang]/book` | 5-step booking wizard with validation, saved draft, review, confirmation + `.ics` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Stack: Next.js 16 (App Router, Cache Components), Tailwind CSS 4, GSAP 3 (ScrollTrigger, SplitText,
+MotionPath, DrawSVG), Lenis, Motion, Zod. Every animation has a reduced-motion fallback.
 
-## Learn More
+## Where the content comes from
 
-To learn more about Next.js, take a look at the following resources:
+All copy and data are real, gathered from byBike's own channels — nothing is invented:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **bybikeeats.com** — contact details, hours, positioning.
+- **The "byBike Catering Form" (Google Forms)** — event types, 9 menu stations and their items,
+  add-ons, service areas, the 30-guest minimum, the thank-you message, and the station/add-on photos.
+- **Biki's menu PDF** — every item, description and EGP price.
+- **@bybike_ on Instagram** — the origin story (bio), "Est. 2016", follower count, client names,
+  the Layali byBike Ramadan series, and all event photos/video.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Content lives in `src/data/*` and `src/i18n/messages/*` — edit there, not in components.
 
-## Deploy on Vercel
+## Booking: demo now, live in one switch
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Bookings run in **demo mode** by default: the full flow works, nothing is sent.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+To go live, set `NEXT_PUBLIC_BOOKING_MODE=google-form`. Submissions then post (via `/api/booking`)
+into byBike's **existing** Google Form, so requests keep landing in the same Google Sheet the
+sales team already uses. The field map (entry ids + the exact option strings Google expects) is in
+`src/lib/booking/schema.ts`. Submit one test booking after switching and check it appears in the
+form's responses.
+
+## Search indexing
+
+The pitch build sends `noindex, nofollow` so the mockup stays out of search results.
+At launch, set `SITE_INDEXABLE=true`.
+
+## Before launch — confirm with byBike (`TODO(client)` in code)
+
+- Arabic copy was drafted for the pitch; have a native copywriter review it.
+- Which days the 09:00–17:00 hours apply to.
+- Permission to list the client names (Visa, Tatweer Misr, Marakez, SAIB, AAIB, …) and to use
+  guest-identifiable Instagram photos.

@@ -1,26 +1,470 @@
 @import "tailwindcss";
 
+/* ───────────────────────── Tokens ─────────────────────────
+   Taken from byBike's real assets:
+   sun/ink  → the byBike wordmark, staff tees, cart canopies, Google Form theme (#FEE404)
+   paper/tomato/indigo/mustard → the Biki's menu (cream die-cut outline, red title, palm-leaf indigo)
+   pink/lilac/sky → The Unicorn & Co. cart ("Magic is Real")                                   */
+@theme {
+  --color-sun: #ffd400;
+  --color-sun-deep: #f2b705;
+  --color-ink: #000000;
+  --color-paper: #fff7e1;
+  --color-tomato: #e8513a;
+  --color-indigo: #5a4fa2;
+  /* Text-safe variants (WCAG AA): tomato-ink carries cream text; indigo-ink reads on mustard. */
+  --color-tomato-ink: #b8321c;
+  --color-indigo-ink: #3b3182;
+  --color-error: #9e2a16; /* error text on sun yellow */
+  --color-mustard: #f9bc33;
+  --color-pink: #f7a8d8;
+  --color-lilac: #b9a6f2;
+  --color-sky: #9ed8f6;
+  --color-mint: #b6ecd2;
+
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+
+  --font-display: var(--ff-display);
+  --font-bikis: var(--ff-bikis);
+  --font-body: var(--ff-body);
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --text-mega: clamp(3.25rem, 11vw, 11.5rem);
+  --text-mega--line-height: 0.86;
+  --text-huge: clamp(2.5rem, 7vw, 6.5rem);
+  --text-huge--line-height: 0.92;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: var(--color-sun);
+  --fg: var(--color-ink);
+  --ff-display: var(--font-bricolage), "Arial Black", sans-serif;
+  --ff-bikis: var(--font-lilita), var(--font-bricolage), sans-serif;
+  --ff-body: var(--font-readex), system-ui, sans-serif;
+  --gutter: clamp(1rem, 4vw, 3.5rem);
+  --dir: 1;
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* Arabic: chunky signage display, same body family (Readex covers both scripts). */
+:root[lang="ar"] {
+  --ff-display: var(--font-lalezar), var(--font-readex), sans-serif;
+  --ff-bikis: var(--font-lalezar), var(--font-readex), sans-serif;
+  --dir: -1;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--ff-body);
+  font-feature-settings: "ss01";
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--color-ink);
+  color: var(--color-sun);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.on-dark :focus-visible {
+  outline-color: var(--color-sun);
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* ───────── Display type ───────── */
+.display {
+  font-family: var(--ff-display);
+  font-weight: 800;
+  font-variation-settings: "opsz" 96, "wdth" 82;
+  letter-spacing: -0.035em;
+  line-height: 0.88;
+}
+:root[lang="ar"] .display {
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.15;
+}
+.display-wide {
+  font-variation-settings: "opsz" 96, "wdth" 100;
+}
+
+.bikis {
+  font-family: var(--ff-bikis);
+  font-weight: 400;
+  letter-spacing: 0.005em;
+}
+
+/* The Biki's die-cut: a thick cream outline painted behind the letters. */
+.die-cut {
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.16em var(--color-paper);
+  text-shadow: 0.06em 0.07em 0 var(--color-paper);
+}
+
+/* Sticker surfaces: paper border + hard offset shadow, like a cut-out stuck to the page. */
+.sticker {
+  border: 3px solid var(--color-ink);
+  box-shadow: 6px 6px 0 0 var(--color-ink);
+}
+:root[lang="ar"] .sticker {
+  box-shadow: -6px 6px 0 0 var(--color-ink);
+}
+.sticker-soft {
+  box-shadow: 0 0 0 5px var(--color-paper), 0 18px 40px -18px rgb(0 0 0 / 0.45);
+}
+
+/* Paper grain — keeps big flat yellow fields from feeling digital. */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.12;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Sun-ray swirl from the cart banner ("Spreading Happiness Everywhere"). */
+.rays {
+  background: repeating-conic-gradient(from 0deg at 50% 50%, var(--ray-a, #ffe14d) 0deg 9deg, var(--ray-b, #ffd400) 9deg 18deg);
+}
+
+.wrap {
+  padding-inline: var(--gutter);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Intro only with JS, once per session, never with reduced motion. */
+html:not(.js) .preloader,
+html[data-intro="seen"] .preloader {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .preloader {
+    display: none;
+  }
+}
+
+/* Elements that start hidden for JS-driven entrances. Revealed if motion is reduced or JS is off. */
+.js [data-hide] {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js [data-hide] {
+    visibility: visible !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spin-slow {
+  animation: spin 14s linear infinite;
+}
+
+/* ───────────────────────── The Evening Collection ─────────────────────────
+   Picking Wedding / Engagement / Corporate in /book sets html[data-mood]. Every colour in the
+   site is a token, so re-pointing the tokens turns the sunny yellow page into a candlelit night:
+   sun → the night, paper → raised surfaces, ink → champagne text, bronze #946d46 as the accent. */
+html[data-mood] {
+  --color-sun-deep: #946d46;
+  --color-tomato: #d9775f;
+  --color-error: #f3a28d;
+  --gold-hi: #ecd3a6;
+  --gold: #c49a66;
+  --bronze: #946d46;
+  --bronze-deep: #6e4f31;
+  --gilt: linear-gradient(135deg, var(--gold-hi) 0%, var(--gold) 42%, var(--bronze) 100%);
+  --hairline: color-mix(in oklab, var(--bronze) 70%, transparent);
+  --mood-wire: color-mix(in oklab, var(--gold) 45%, transparent);
+  --ff-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  color-scheme: dark;
+}
+html[data-mood="wedding"] {
+  --color-sun: #15100c;
+  --color-paper: #201812;
+  --color-ink: #f2e6d2;
+  --glow: 236 172 98;
+  --drape: #3a2717;
+}
+html[data-mood="engagement"] {
+  --color-sun: #1a0d0f;
+  --color-paper: #281518;
+  --color-ink: #f6e3db;
+  --glow: 240 150 96;
+  --drape: #5e1a20;
+  --hairline: color-mix(in oklab, #b0745a 70%, transparent);
+}
+html[data-mood="corporate"] {
+  --color-sun: #0f1012;
+  --color-paper: #1a1b1e;
+  --color-ink: #ede7dd;
+  --glow: 214 164 112;
+  --drape: #24262b;
+}
+html[data-mood][lang="ar"] {
+  --ff-display: var(--font-amiri), "Amiri", serif;
+}
+
+html[data-mood] ::selection {
+  background: var(--bronze);
+  color: #fff8ec;
+}
+html[data-mood] :focus-visible {
+  outline-color: var(--gold);
+}
+
+/* Serif display type: Cormorant (Latin) / Amiri (Arabic) instead of the chunky grotesque. */
+html[data-mood] .display {
+  font-weight: 500;
+  font-variation-settings: normal;
+  letter-spacing: -0.012em;
+  line-height: 0.98;
+}
+html[data-mood][lang="ar"] .display {
+  font-weight: 700;
+  line-height: 1.35;
+}
+html[data-mood] h1.display {
+  font-weight: 400;
+  font-style: italic;
+  background: var(--gilt);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-block: 0.06em; /* keeps italic descenders inside the clipped gradient */
+}
+html[data-mood][lang="ar"] h1.display {
+  font-style: normal;
+}
+
+/* Heavy sticker outlines → fine gilded hairlines; hard offset shadows → soft candlelight. */
+html[data-mood] [data-booking] :is(.border-\[3px\], .border-\[2\.5px\], .border-2),
+html[data-mood] [data-booking] .border-t-\[3px\] {
+  border-width: 1px;
+}
+html[data-mood] [data-booking] .border-t-\[3px\] {
+  border-width: 1px 0 0;
+}
+html[data-mood] [data-booking] .border-ink {
+  border-color: var(--hairline);
+}
+html[data-mood] [data-booking] .border-tomato {
+  border-color: var(--color-tomato);
+}
+html[data-mood] [data-booking] .sticker,
+html[data-mood] [data-booking] [class*="shadow-[5px"],
+html[data-mood] [data-booking] [class*="shadow-[6px"] {
+  border-width: 1px;
+  border-color: var(--hairline);
+  box-shadow: 0 14px 36px -14px rgb(var(--glow) / 0.55), 0 0 0 1px rgb(var(--glow) / 0.12) !important;
+}
+html[data-mood] [data-booking] [class*="focus:shadow-["]:focus {
+  box-shadow: 0 0 0 3px rgb(var(--glow) / 0.28) !important;
+  border-color: var(--gold);
+}
+
+/* Selected states are gilded: bronze-to-champagne leaf with dark text. */
+html[data-mood] .bg-ink:not(.fixed),
+html[data-mood] [data-booking] .bg-tomato-ink {
+  background-color: var(--bronze);
+  background-image: var(--gilt);
+}
+html[data-mood] [data-booking] .bg-tomato-ink {
+  color: var(--color-sun);
+}
+html[data-mood] [data-booking] .hover\:bg-sun:hover {
+  background-color: color-mix(in oklab, var(--color-paper), var(--color-ink) 7%);
+}
+html[data-mood] [data-booking] input[type="range"] {
+  accent-color: var(--gold);
+}
+html[data-mood] [data-booking] .bg-paper,
+html[data-mood] [data-booking] .bg-sun\/40 {
+  background-image: linear-gradient(180deg, rgb(255 236 200 / 0.035), transparent 60%);
+}
+
+html[data-mood] header .shadow-\[0_1px_0_0_rgba\(0\,0\,0\,\.9\)\] {
+  box-shadow: 0 1px 0 0 var(--hairline);
+}
+html[data-mood] .grain::after {
+  mix-blend-mode: soft-light;
+  opacity: 0.18;
+}
+.mood-hide {
+  transition: opacity 0.8s;
+}
+html[data-mood] .mood-hide {
+  opacity: 0 !important;
+}
+
+/* Ambience: candle glow, velvet drapes, festoon bulbs, rising gold dust. All gradients, no blur filters. */
+.mood-glow {
+  background:
+    radial-gradient(60% 45% at 12% 105%, rgb(var(--glow) / 0.26), transparent 70%),
+    radial-gradient(55% 42% at 90% 108%, rgb(var(--glow) / 0.22), transparent 70%),
+    radial-gradient(70% 38% at 50% -8%, rgb(var(--glow) / 0.16), transparent 72%);
+  animation: mood-breathe 6s ease-in-out infinite alternate;
+}
+@keyframes mood-breathe {
+  from {
+    opacity: 0.78;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.mood-drape {
+  width: clamp(14px, 5vw, 84px);
+  background:
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.35) 0 6px, transparent 6px 14px, rgb(255 255 255 / 0.05) 14px 17px, transparent 17px 26px),
+    linear-gradient(90deg, var(--drape), color-mix(in oklab, var(--drape) 40%, transparent));
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%);
+  opacity: 0.85;
+}
+.mood-drape--end {
+  transform: scaleX(-1);
+}
+.mood-bulb {
+  position: absolute;
+  width: 7px;
+  height: 9px;
+  margin-inline-start: -3.5px;
+  border-radius: 45% 45% 50% 50%;
+  background: radial-gradient(circle at 50% 40%, #fffaf0 0 25%, #ffd99a 60%, #e9a95a);
+  box-shadow: 0 0 10px 3px rgb(var(--glow) / 0.55), 0 0 28px 8px rgb(var(--glow) / 0.18);
+  animation: mood-flicker 3.2s ease-in-out infinite alternate;
+}
+@keyframes mood-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.82;
+  }
+  55% {
+    opacity: 0.95;
+  }
+}
+.mood-mote {
+  position: absolute;
+  bottom: -12px;
+  border-radius: 50%;
+  background: var(--gold-hi);
+  box-shadow: 0 0 6px 1px rgb(var(--glow) / 0.6);
+  opacity: 0;
+  animation: mood-rise linear infinite;
+}
+@keyframes mood-rise {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.7;
+  }
+  80% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate3d(var(--drift, 0), -105vh, 0);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mood-mote {
+    display: none;
+  }
+}
+
+/* The mood change itself: the new palette spreads as a circle from the tapped card. */
+html[data-vt="mood"]::view-transition-old(root),
+html[data-vt="mood"]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-vt="mood"]::view-transition-new(root) {
+  animation: mood-reveal 0.95s cubic-bezier(0.65, 0, 0.35, 1);
+}
+@keyframes mood-reveal {
+  from {
+    clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+  to {
+    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+}
+
+/* Evening Collection: the little progress cart in bronze, and the mood banner's gilt frame. */
+html[data-mood] {
+  --cart-body: var(--bronze);
+  --cart-line: var(--gold-hi);
+  --cart-wheel: var(--color-paper);
+}
+.mood-banner {
+  position: relative;
+  border-radius: 1.4rem;
+  border: 1px solid var(--hairline);
+  background:
+    radial-gradient(80% 120% at 50% 0%, rgb(var(--glow, 236 172 98) / 0.14), transparent 70%),
+    color-mix(in oklab, var(--color-paper) 85%, transparent);
+}
+.mood-banner::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: calc(1.4rem - 6px);
+  border: 1px solid color-mix(in oklab, var(--gold) 22%, transparent);
+  pointer-events: none;
 }
