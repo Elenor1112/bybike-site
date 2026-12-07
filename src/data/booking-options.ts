@@ -6,14 +6,14 @@ import type { L10n } from "@/i18n/config";
 
 export type EventIcon = "wave" | "cake" | "rings" | "briefcase" | "diamond" | "rattle" | "people" | "henna";
 export const eventTypes: { id: string; form: string; label: L10n; icon: EventIcon }[] = [
-  { id: "wedding", form: "wedding", label: { en: "Wedding", ar: "فرح" }, icon: "rings" },
-  { id: "birthday", form: "Birthday", label: { en: "Birthday", ar: "عيد ميلاد" }, icon: "cake" },
   { id: "corporate", form: "corporate", label: { en: "Corporate", ar: "فعالية شركة" }, icon: "briefcase" },
+  { id: "wedding", form: "wedding", label: { en: "Wedding", ar: "فرح" }, icon: "rings" },
   { id: "engagement", form: "engagement", label: { en: "Engagement", ar: "خطوبة" }, icon: "diamond" },
+  { id: "gathering", form: "Gathering", label: { en: "Gathering", ar: "لمّة" }, icon: "people" },
+  { id: "birthday", form: "Birthday", label: { en: "Birthday", ar: "عيد ميلاد" }, icon: "cake" },
   { id: "henna", form: "Henna", label: { en: "Henna night", ar: "ليلة حنة" }, icon: "henna" },
   { id: "baby-shower", form: "baby shower", label: { en: "Baby shower", ar: "بيبي شاور" }, icon: "rattle" },
   { id: "beach", form: "Beach Event", label: { en: "Beach event", ar: "حفلة على البحر" }, icon: "wave" },
-  { id: "gathering", form: "Gathering", label: { en: "Gathering", ar: "لمّة" }, icon: "people" },
 ];
 
 export const areas: { id: string; form: string; label: L10n; x: number; y: number }[] = [
